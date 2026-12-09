@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroAI · Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="/agroai/public/css/dashboard.css">
+</head>
+<body>
+
+<div class="orb o1"></div><div class="orb o2"></div>
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar glass" id="sidebar">
+  <div class="brand"><span class="brand-ico">🌱</span><span>AgroAI</span></div>
+  <nav id="nav">
+    <a href="#/dashboard" data-page="dashboard"><i>🌦</i> Weather Dashboard</a>
+    <a href="#/register"  data-page="register"><i>👨‍🌾</i> Register Farmer</a>
+    <a href="#/map"       data-page="map"><i>🗺</i> Farm Map</a>
+    <a href="#/send"      data-page="send"><i>✉️</i> Send Message</a>
+    <a href="#/log"       data-page="log"><i>💬</i> SMS Log</a>
+    <a href="#/settings"  data-page="settings"><i>⚙️</i> Settings</a>
+    <a href="#/about"     data-page="about"><i>📖</i> About &amp; How to Use</a>
+  </nav>
+  <button class="btn ghost logout" id="logoutBtn">⎋ Logout</button>
+</aside>
+<div class="scrim" id="scrim"></div>
+
+<!-- ============ MAIN ============ -->
+<main class="main">
+  <header class="topbar glass">
+    <button class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+    <h1 id="pageTitle">Weather Dashboard</h1>
+    <div class="clock"><b id="clockTime"></b><span id="clockDate"></span></div>
+  </header>
+
+  <!-- ---------- 1. WEATHER DASHBOARD ---------- -->
+  <section class="page" id="page-dashboard">
+    <div class="page-head">
+      <div>
+        <h2>Farm Weather</h2>
+        <p class="muted">Live conditions and 24-hour outlook at each registered farm's exact location.</p>
+      </div>
+      <div class="head-actions">
+        <span class="muted small" id="wxUpdated"></span>
+        <button class="btn ghost" id="wxRefresh">⟳ Refresh</button>
+      </div>
+    </div>
+    <div class="stats" id="wxStats"></div>
+    <div id="wxAlerts"></div>
+    <div class="wx-grid" id="wxGrid"></div>
+  </section>
+
+  <!-- ---------- 2. REGISTER FARMER ---------- -->
+  <section class="page" id="page-register">
+    <div class="page-head">
+      <div>
+        <h2>Register a Farmer</h2>
+        <p class="muted">Advice is personalised from these details, so the more accurate they are, the better.</p>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="glass panel">
+        <h3>Farmer details</h3>
+        <label>Full name</label>
+        <input id="fName" placeholder="e.g. Khalifah Goji" autocomplete="off">
+        <label>Phone number</label>
+        <input id="fPhone" placeholder="e.g.+2348031234567" inputmode="tel" autocomplete="off">
+        <label>Main crop</label>
+        <select id="fCrop">
+          <option value="">Select crop</option>
+          <option>Maize</option><option>Rice</option><option>Cassava</option><option>Yam</option>
+          <option>Sorghum</option><option>Millet</option><option>Beans</option><option>Groundnut</option>
+          <option>Tomato</option><option>Cocoa</option><option>Cotton</option><option>Sweet potato</option>
+        </select>
+        <label>Village / community</label>
+        <input id="fVillage" placeholder="e.g. Marke" autocomplete="off">
+
+        <label>Farm size</label>
+        <div class="row">
+          <input id="fSize" type="number" min="0" step="any" placeholder="e.g. 2.5">
+          <select id="fUnit"><option value="hectares">hectares</option><option value="acres">acres</option></select>
+        </div>
+
+        <label>Farm location <span class="muted small">(click the map, or use your location)</span></label>
+        <div class="row">
+          <input id="fLat" placeholder="Latitude" readonly>
+          <input id="fLng" placeholder="Longitude" readonly>
+        </div>
+        <div class="row">
+          <button class="btn ghost" id="useLocBtn" type="button">📍 Use my current location</button>
+          <button class="btn" id="regBtn" type="button">Register farmer</button>
+        </div>
+        <div id="regMsg" class="hint"></div>
+      </div>
+
+      <div class="glass panel map-panel">
+        <h3>Pick the farm on the map</h3>
+        <div id="regMap" class="map"></div>
+      </div>
+    </div>
+
+    <div class="glass panel">
+      <h3>Registered farmers <span class="pill" id="farmerCount">0</span></h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Phone</th><th>Crop</th><th>Farm size</th><th>Village</th><th></th></tr></thead>
+          <tbody id="farmersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- 3. FARM MAP ---------- -->
+  <section class="page" id="page-map">
+    <div class="page-head">
+      <div>
+        <h2>Farm Map</h2>
+        <p class="muted">Where every registered farm is. Click a farm in the list or a pin on the map.</p>
+      </div>
+    </div>
+    <div class="map-layout">
+      <div class="glass panel farm-list" id="farmList"></div>
+      <div class="glass panel map-wrap"><div id="farmMap" class="map tall"></div></div>
+    </div>
+  </section>
+
+  <!-- ---------- 4. SEND MESSAGE ---------- -->
+  <section class="page" id="page-send">
+    <div class="page-head">
+      <div>
+        <h2>Send a Message</h2>
+        <p class="muted">Send a customised SMS to one farmer or to everyone.</p>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="glass panel">
+        <h3>Compose</h3>
+        <label>Send to</label>
+        <select id="sendTo"></select>
+
+        <label>Quick templates</label>
+        <div class="chips" id="tplChips"></div>
+
+        <label>Message</label>
+        <textarea id="sendText" rows="6" maxlength="320" placeholder="Type your message to the farmer…"></textarea>
+        <div class="counter"><span id="sendCount">0 / 320</span><span id="sendParts" class="muted">0 SMS</span></div>
+
+        <div class="row">
+          <button class="btn" id="sendBtn" type="button">Send message</button>
+          <button class="btn ghost" id="aiSendBtn" type="button" title="Generate today's AI advisory and send it to the selected farmer">✨ Send AI advisory</button>
+        </div>
+        <div id="sendResult" class="hint"></div>
+      </div>
+
+      <div class="glass panel">
+        <h3>Recently sent</h3>
+        <div id="recentSent" class="recent"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- 5. SMS LOG ---------- -->
+  <section class="page" id="page-log">
+    <div class="page-head">
+      <div>
+        <h2>SMS Log</h2>
+        <p class="muted">Every message sent to and received from farmers, with the time it happened.</p>
+      </div>
+      <div class="head-actions">
+        <button class="btn ghost" id="logRefresh">⟳ Refresh</button>
+      </div>
+    </div>
+    <div class="glass panel">
+      <div class="filters">
+        <select id="logDir">
+          <option value="all">All messages</option>
+          <option value="out">Sent only</option>
+          <option value="in">Received only</option>
+        </select>
+        <input id="logSearch" placeholder="Search farmer, phone or text…">
+        <span class="pill" id="logCount">0</span>
+      </div>
+      <div class="table-wrap tall-table">
+        <table>
+          <thead><tr><th>Time</th><th>Type</th><th>Farmer</th><th>Message</th><th>Status</th></tr></thead>
+          <tbody id="logBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- 6. SETTINGS ---------- -->
+  <section class="page" id="page-settings">
+    <div class="page-head">
+      <div>
+        <h2>Settings</h2>
+        <p class="muted">Control the automatic messages and your account.</p>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="glass panel">
+        <h3>Automatic messages</h3>
+
+        <div class="setting">
+          <div><b>Daily advisory</b><p class="muted small">Every registered farmer gets an AI weather advisory once a day.</p></div>
+          <label class="switch"><input type="checkbox" id="setDailyOn"><span></span></label>
+        </div>
+        <label>Send daily advisory at</label>
+        <select id="setHour"></select>
+        <p class="muted small">Nigeria time (WAT).</p>
+
+        <div class="setting">
+          <div><b>Severe-weather alerts</b><p class="muted small">Checked every 3 hours. Sends a warning for heavy rain, wind, storms, heat or cold.</p></div>
+          <label class="switch"><input type="checkbox" id="setAlertsOn"><span></span></label>
+        </div>
+        <label>Minimum hours between alerts to the same farmer</label>
+        <input id="setCooldown" type="number" min="1" max="72">
+
+        <button class="btn" id="saveSettingsBtn" type="button">Save settings</button>
+        <div id="settingsMsg" class="hint"></div>
+      </div>
+
+      <div>
+        <div class="glass panel">
+          <h3>Connections</h3>
+          <div id="statusList" class="status-list"></div>
+        </div>
+        <div class="glass panel">
+          <h3>Change password</h3>
+          <label>Current password</label>
+          <input id="pwCur" type="password" autocomplete="current-password">
+          <label>New password <span class="muted small">(at least 8 characters)</span></label>
+          <input id="pwNew" type="password" autocomplete="new-password">
+          <label>Confirm new password</label>
+          <input id="pwNew2" type="password" autocomplete="new-password">
+          <button class="btn" id="pwBtn" type="button">Update password</button>
+          <div id="pwMsg" class="hint"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ---------- 7. ABOUT & HOW TO USE ---------- -->
+  <section class="page" id="page-about">
+    <div class="page-head">
+      <div>
+        <h2>About &amp; How to Use</h2>
+        <p class="muted">What AgroAI does and how to get the most from it.</p>
+      </div>
+    </div>
+
+    <div class="glass panel prose">
+      <h3>About AgroAI</h3>
+      <p>AgroAI is an AI-powered SMS advisory system for farmers. It looks up the weather at each farmer's exact farm location and uses artificial intelligence to turn it into short, practical advice for that farmer's own crop, delivered by ordinary SMS. No smartphone or internet is needed on the farmer's side.</p>
+      <div class="feature-grid">
+        <div class="feature"><b>🔁 Two-way</b><p>Farmers can text a question at any time and get a direct answer back.</p></div>
+        <div class="feature"><b>🎯 Personalised</b><p>Advice uses each farmer's crop, farm size and exact location.</p></div>
+        <div class="feature"><b>⏰ Continuous</b><p>A daily advisory plus automatic severe-weather alerts.</p></div>
+        <div class="feature"><b>🗺 Located</b><p>Every farm is pinned on a map so you can see where help is going.</p></div>
+      </div>
+    </div>
+
+    <div class="glass panel prose">
+      <h3>How to use it</h3>
+      <ol class="steps">
+        <li><b>Register a farmer.</b> Open <a href="#/register">Register Farmer</a>, fill in their name, phone number, crop, village and farm size, then click their farm on the map and press <i>Register farmer</i>. They receive a welcome SMS and you get a printable receipt.</li>
+        <li><b>Watch the weather.</b> The <a href="#/dashboard">Weather Dashboard</a> shows live conditions, a 24-hour outlook and any warnings for every registered farm.</li>
+        <li><b>Let farmers ask questions.</b> A registered farmer simply texts the AgroAI number, for example <i>"Is it okay to apply fertiliser?"</i>, and receives an AI answer for their own farm. Texting <i>WEATHER</i> returns today's advisory.</li>
+        <li><b>Send your own message.</b> On <a href="#/send">Send Message</a>, choose one farmer or everyone, type or pick a template, and send. Use <i>Send AI advisory</i> to push today's advice to one farmer immediately.</li>
+        <li><b>Check what happened.</b> <a href="#/log">SMS Log</a> lists every message with the time it was sent or received and whether delivery succeeded.</li>
+        <li><b>Tune the automation.</b> In <a href="#/settings">Settings</a>, switch the daily advisory and alerts on or off and choose when the daily message goes out.</li>
+      </ol>
+    </div>
+
+    <div class="glass panel prose">
+      <h3>Good to know</h3>
+      <ul>
+        <li>A single SMS holds about 160 characters. Messages up to 320 characters are sent as two parts.</li>
+        <li>While using the Africa's Talking <b>sandbox</b>, texts are only delivered to the simulator or to verified numbers. A live account is needed to reach farmers' real phones.</li>
+        <li>Farm locations are used only to look up local weather.</li>
+        <li>If a service is shown as <i>not configured</i> in Settings, add its key to the <code>.env</code> file and restart the server.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<div id="toasts" class="toasts"></div>
+
+<!-- ============ REGISTRATION RECEIPT ============ -->
+<div id="receiptOverlay" class="receipt-overlay" hidden>
+  <div class="receipt-card" id="receiptCard">
+    <div class="receipt-head">
+      <div class="receipt-logo">🌱 AgroAI</div>
+      <div class="receipt-title">Farmer Registration Receipt</div>
+    </div>
+    <table class="receipt-table">
+      <tr><td>Registration ID</td><td id="rId"></td></tr>
+      <tr><td>Date registered</td><td id="rDate"></td></tr>
+      <tr><td>Farmer name</td><td id="rName"></td></tr>
+      <tr><td>Phone number</td><td id="rPhone"></td></tr>
+      <tr><td>Crop</td><td id="rCrop"></td></tr>
+      <tr><td>Farm size</td><td id="rSize"></td></tr>
+      <tr><td>Village / community</td><td id="rVillage"></td></tr>
+      <tr><td>Farm coordinates</td><td id="rCoords"></td></tr>
+    </table>
+    <p class="receipt-note">This receipt confirms the farmer above is registered with AgroAI and will receive weather and crop advisory messages by SMS at the phone number listed.</p>
+    <div class="receipt-actions">
+      <button class="btn" id="printReceiptBtn">🖨 Print / Save as PDF</button>
+      <button class="btn ghost" id="closeReceiptBtn">Close</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="/agroai/public/js/dashboard.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroAI · Admin Login</title>
+<link rel="stylesheet" href="/agroai/public/css/login.css">
+</head>
+<body>
+<div class="blob b1"></div><div class="blob b2"></div>
+<canvas id="c"></canvas>
+<div class="card" id="card">
+  <div class="logo">🌱</div>
+  <h1>AgroAI</h1>
+  <p class="sub" id="subtitle">Weather-smart advisory for every farmer</p>
+  <input id="u" placeholder="Admin username" autocomplete="username">
+  <input id="p" type="password" placeholder="Password" autocomplete="current-password">
+  <input id="p2" class="reg" type="password" placeholder="Confirm password" autocomplete="new-password" hidden>
+  <input id="code" class="reg" type="password" placeholder="Admin invite code" hidden>
+  <button id="go">Sign in</button>
+  <div id="err"></div>
+  <div class="switch" id="switch"></div>
+</div>
+<script src="/agroai/public/js/login.js"></script>
+</body>
+</html>
